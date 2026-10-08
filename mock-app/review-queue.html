@@ -98,7 +98,7 @@
                 <button class="btn btn-reject" data-testid="reject-btn-${r.id}" ${disabledAttr} onclick="showRejectBox('${r.id}')">Reject</button>
               </div>
               <div class="reason-box" id="reason-box-${r.id}" data-testid="reason-box-${r.id}">
-                <textarea id="reason-input-${r.id}" data-testid="reason-input-${r.id}" placeholder="Reason for rejection (required)"></textarea>
+                <textarea id="reason-input-${r.id}" data-testid="reason-input-${r.id}" maxlength="290" placeholder="Reason for rejection (required)"></textarea>
                 <button class="btn btn-reject" data-testid="confirm-reject-btn-${r.id}" onclick="confirmReject('${r.id}')">Confirm Reject</button>
               </div>
             </td>
