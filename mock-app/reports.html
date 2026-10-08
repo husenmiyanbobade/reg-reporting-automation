@@ -23,6 +23,7 @@
     .badge-submitted { background: #d4edda; color: #155724; }
     .badge-pending { background: #fff3cd; color: #856404; }
     .badge-rejected { background: #f8d7da; color: #721c24; }
+    .badge-review { background: #cce5ff; color: #004085; }
     #no-results { display: none; color: #888; padding: 20px; text-align: center; }
     [title]:hover::after {
     content: attr(title);
@@ -69,6 +70,7 @@
           <option value="Submitted">Submitted</option>
           <option value="Pending">Pending</option>
           <option value="Rejected">Rejected</option>
+          <option value="Pending Review">Pending Review</option>
         </select>
       </div>
       <div class="form-group">
@@ -122,6 +124,18 @@
       { id: 'RPT-005', type: 'EMIR', period: 'Q2 2024', by: 'sara.jones', status: 'Pending' },
     ];
 
+    function getAllReports() {
+        const stored = JSON.parse(localStorage.getItem('pendingReports') || '[]');
+        const fromApp = stored.map(r => ({
+          id: r.id,
+          type: r.type,
+          period: `${r.fromDate} to ${r.toDate}`,
+          by: r.submittedBy,
+          status: r.status
+        }));
+        return [...allReports, ...fromApp];
+      }
+
     function renderResults(data) {
       const tbody = document.getElementById('report-results');
       const noResults = document.getElementById('no-results');
@@ -135,7 +149,10 @@
       noResults.style.display = 'none';
       countEl.textContent = `(${data.length})`;
       data.forEach(r => {
-        const badgeClass = r.status === 'Submitted' ? 'badge-submitted' : r.status === 'Pending' ? 'badge-pending' : 'badge-rejected';
+        const badgeClass = r.status === 'Submitted' ? 'badge-submitted'
+          : r.status === 'Pending' ? 'badge-pending'
+            : r.status === 'Pending Review' ? 'badge-review'
+              : 'badge-rejected';
         tbody.innerHTML += `
           <tr data-testid="report-row-${r.id}">
             <td>${r.id}</td>
@@ -185,7 +202,7 @@
       const id = document.getElementById('report-id').value.trim().toLowerCase();
       const type = document.getElementById('report-type').value;
       const status = document.getElementById('status').value;
-      const filtered = allReports.filter(r => {
+      const filtered = getAllReports().filter(r => {
         return (!id || r.id.toLowerCase().includes(id)) &&
                (!type || r.type === type) &&
                (!status || r.status === status);
