@@ -154,4 +154,18 @@ test.describe('Maker-checker approval workflow', () => {
         await expect(page).toHaveURL(/audit-trail\.html\?reportId=RPT-001$/);
         await expect(page.getByTestId('report-filter-input')).toHaveValue('RPT-001');
     });
+    test('a submitted report appears in reports search and its badge opens a populated audit trail', async ({ page }) => {
+        const reportId = await makerSubmitsReport(page);
+
+        await page.goto(`file://${__dirname.replace(/\\/g, '/')}/../mock-app/reports.html`);
+        const reports = new ReportsPage(page);
+        await reports.search({ reportId });
+
+        await expect(page.getByTestId(`status-${reportId}`)).toHaveText('Pending Review');
+        await page.getByTestId(`status-${reportId}`).click();
+
+        await expect(page).toHaveURL(new RegExp(`audit-trail\\.html\\?reportId=${reportId}$`));
+        const audit = new AuditTrailPage(page);
+        expect(await audit.getActions(reportId)).toEqual(['Submitted for Review']);
+    });
 });
